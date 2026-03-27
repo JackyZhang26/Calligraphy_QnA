@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书法知识问答 - 游园会</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+        }
+        
+        body {
+            background: #f5f1e6 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%23f5f1e6" width="100" height="100"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23e8d8c3" stroke-width="0.5"/></svg>');
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(to bottom, #f9f6f0, #f0e8d8);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 25px;
+            position: relative;
+            border: 1px solid #d6c8ac;
+            margin-top: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #8a6d3b, transparent);
+        }
+        
+        h1 {
+            color: #5c3d1e;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+        
+        .subtitle {
+            color: #8a6d3b;
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+        
+        .question-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #8a6d3b;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .question-number {
+            color: #8a6d3b;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .question {
+            color: #5c3d1e;
+            font-size: 1.5rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .answer {
+            color: #5c3d1e;
+            font-size: 1.4rem;
+            line-height: 1.5;
+            padding: 15px;
+            background: #f8f4e9;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 3px solid #8a6d3b;
+            display: none;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .new-question {
+            background: linear-gradient(to bottom, #8a6d3b, #6b4c21);
+            color: white;
+        }
+        
+        .show-answer {
+            background: linear-gradient(to bottom, #5c3d1e, #3e2a14);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .statistics {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #d6c8ac;
+            color: #8a6d3b;
+            font-size: 1.1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #5c3d1e;
+        }
+        
+        .brush-decoration {
+            position: absolute;
+            opacity: 0.05;
+            pointer-events: none;
+            font-size: 20rem;
+            color: #5c3d1e;
+            z-index: 0;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #8a6d3b;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.3rem;
+            }
+            
+            .answer {
+                font-size: 1.2rem;
+            }
+            
+            button {
+                font-size: 1rem;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brush-decoration">
+            <i class="fas fa-paint-brush"></i>
+        </div>
+        
+        <div class="header">
+            <h1>书法知识问答</h1>
+        </div>
+
+        <!-- ...existing code... -->
+        
+        <div class="question-container">
+            <div class="question-number">问题 #<span id="current-number">1</span></div>
+            <div class="question" id="question">中国书法通常使用哪些工具？</div>
+                <img id="question-img" src="" alt="题目图片" style="display:none;max-width:100%;margin-top:15px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);border:1px solid #d6c8ac;">
+                <div class="answer" id="answer">笔、墨、纸、砚（文房四宝）</div>
+        </div>
+        
+        <div class="controls">
+            <button class="new-question" id="new-question">
+                <i class="fas fa-dice"></i>
+                随机出新题
+            </button>
+            <button class="show-answer" id="show-answer">
+                <i class="fas fa-lightbulb"></i>
+                显示答案
+            </button>
+        </div>
+            
+        
+        <div class="statistics">
+            <div class="stat-item">
+                已答问题: <span class="stat-value" id="answered">0</span>
+            </div>
+            <div class="stat-item">
+                总题库: <span class="stat-value" id="total-questions">0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer" style="display:flex;justify-content:center;align-items:center;margin-top:30px;">
+        <label for="csv-input" style="color:#8a6d3b;">导入题库CSV：</label>
+        <input type="file" id="csv-input" accept=".csv">
+        <p style="margin:0;">游园会书法知识问答应用 | © 2025 Y. M. Zhang</p>
+    </div>
+    </div>
+    
+    <script>
+        // 书法知识问答数据
+            let calligraphyQuiz = [];
+            // 默认CSV文件名
+            const DEFAULT_CSV_FILE = 'questions.csv';
+
+        // 获取DOM元素
+        const questionElement = document.getElementById('question');
+        const answerElement = document.getElementById('answer');
+        const currentNumberElement = document.getElementById('current-number');
+        const answeredElement = document.getElementById('answered');
+        const newQuestionButton = document.getElementById('new-question');
+        const showAnswerButton = document.getElementById('show-answer');
+        const questionImgElement = document.getElementById('question-img');
+        
+        // 初始化变量
+        let currentQuestionIndex = 0;
+        let answeredCount = 0;
+        let usedIndices = new Set();
+        
+        // 显示随机问题
+        function showRandomQuestion() {
+            if (!calligraphyQuiz.length) {
+                questionElement.textContent = '请先导入CSV题库文件';
+                answerElement.textContent = '';
+                currentNumberElement.textContent = '-';
+                questionImgElement.style.display = 'none';
+                document.getElementById('total-questions').textContent = '0';
+                return;
+            }
+            // 隐藏答案
+            answerElement.style.display = 'none';
+            // 如果所有问题都已使用，重置使用记录
+            if (usedIndices.size >= calligraphyQuiz.length) {
+                usedIndices.clear();
+            }
+            // 获取一个未使用的问题索引
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * calligraphyQuiz.length);
+            } while (usedIndices.has(randomIndex));
+            usedIndices.add(randomIndex);
+            currentQuestionIndex = randomIndex;
+            // 更新问题显示
+            questionElement.textContent = calligraphyQuiz[randomIndex].question;
+            answerElement.textContent = calligraphyQuiz[randomIndex].answer;
+            // 更新问题编号
+            currentNumberElement.textContent = randomIndex + 1;
+            // 显示图片（如有）
+            const imgUrl = calligraphyQuiz[randomIndex].imgUrl;
+            if (imgUrl) {
+                questionImgElement.src = imgUrl;
+                questionImgElement.style.display = 'block';
+            } else {
+                questionImgElement.src = '';
+                questionImgElement.style.display = 'none';
+            }
+            // 更新总题库数量
+            document.getElementById('total-questions').textContent = calligraphyQuiz.length;
+        }
+        
+        // 显示答案
+            function showAnswer() {
+                if (!calligraphyQuiz.length) return;
+                answerElement.style.display = 'block';
+                // 增加已回答计数（如果之前未回答过此题）
+                if (answerElement.style.display === 'block' && !calligraphyQuiz[currentQuestionIndex].answered) {
+                    answeredCount++;
+                    answeredElement.textContent = answeredCount;
+                    calligraphyQuiz[currentQuestionIndex].answered = true;
+                }
+            }
+        
+        // 添加事件监听器
+        newQuestionButton.addEventListener('click', showRandomQuestion);
+        showAnswerButton.addEventListener('click', showAnswer);
+
+            // CSV文件导入与解析
+            document.getElementById('csv-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    const text = evt.target.result;
+                    calligraphyQuiz = parseCSV(text);
+                    // 重置统计和状态
+                    answeredCount = 0;
+                    usedIndices.clear();
+                    answeredElement.textContent = '0';
+                    // 清除已答标记
+                    calligraphyQuiz.forEach(q => delete q.answered);
+                    // 显示新题
+                    showRandomQuestion();
+                };
+                reader.readAsText(file, 'utf-8');
+            });
+
+            // 简单CSV解析（每行：问题,答案）
+            function parseCSV(text) {
+                    const normalizeImgUrl = (rawUrl) => {
+                        const cleaned = (rawUrl || '').trim().replace(/^\/+/, '');
+                        if (!cleaned) return '';
+                        return `/pics/${cleaned.replace(/^pics\//, '')}`;
+                    };
+                    const lines = text.split(/\r?\n/).filter(line => line.trim());
+                    return lines.map(line => {
+                        const parts = line.split(',');
+                        return {
+                            question: parts[0]?.trim() || '',
+                            answer: parts[1]?.trim() || '',
+                            imgUrl: normalizeImgUrl(parts[2])
+                        };
+                    }).filter(q => q.question && q.answer);
+            }
+        
+        // 初始化显示第一个问题
+            // 自动读取本地CSV文件
+            function loadDefaultCSV() {
+                fetch(DEFAULT_CSV_FILE)
+                    .then(response => {
+                        if (!response.ok) throw new Error('无法加载题库文件');
+                        return response.text();
+                    })
+                    .then(text => {
+                        calligraphyQuiz = parseCSV(text);
+                        answeredCount = 0;
+                        usedIndices.clear();
+                        answeredElement.textContent = '0';
+                        calligraphyQuiz.forEach(q => delete q.answered);
+                        showRandomQuestion();
+                    })
+                    .catch(err => {
+                        // 加载失败时仍显示默认问题
+                        showRandomQuestion();
+                    });
+            }
+
+            // 页面加载时自动读取CSV
+            window.addEventListener('DOMContentLoaded', loadDefaultCSV);
+    </script>
+</body>
+</html>
